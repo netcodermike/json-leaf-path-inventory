@@ -19,3 +19,7 @@ Put the value to inspect inside the tree property. JSON Pointer encodes a slash 
 ## Verify
 
 Run `python check.py` with Python 3.11 or newer after the build step when applicable. The check verifies the bundled scenario and confirms that an invalid input returns an error.
+
+## Report field `typeCounts`
+
+Count leaves by JSON type, including empty arrays, empty objects and nulls. JSON input supports UTF-8 with or without a byte order mark.

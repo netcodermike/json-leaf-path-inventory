@@ -7,6 +7,7 @@ function analyze(data) {
   const escape = key => key.replaceAll('~', '~0').replaceAll('/', '~1');
   function walk(value, path, depth) {
     if (depth > 85) throw new Error('Tree is nested more than 85 levels deep');
+    if (typeof value === 'number' && !Number.isFinite(value)) throw Error('Number exceeds supported range');
     const isArray = Array.isArray(value);
     const children = (value !== null && typeof value === 'object') ? Object.entries(value) : [];
     if (children.length) {
@@ -17,12 +18,14 @@ function analyze(data) {
     }
   }
   walk(data.tree, '', 0);
-  return {count: entries.length, entries};
+  const typeCounts = {};
+  for (const {type} of entries) typeCounts[type] = (typeCounts[type] ?? 0) + 1;
+  return {typeCounts, count: entries.length, entries};
 }
 
 try {
   if (process.argv.length !== 3) throw new Error('Usage: node app.mjs input.json')
-  console.log(JSON.stringify(analyze(JSON.parse(readFileSync(process.argv[2], 'utf8')))))
+  console.log(JSON.stringify(analyze(JSON.parse(readFileSync(process.argv[2], 'utf8').replace(/^\uFEFF/, '')))))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 2
